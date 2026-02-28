@@ -1,0 +1,215 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高德天气查询</title>
+    <style>
+        /* 简单美化页面，适配不同设备 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", sans-serif;
+        }
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        input, button {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        input {
+            margin-bottom: 10px;
+        }
+        button {
+            background-color: #0088ff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-bottom: 10px; /* 为按钮之间留点间距 */
+        }
+        button:hover {
+            background-color: #0066cc;
+        }
+        /* 新增样式：用于城市按钮容器 */
+        .city-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .city-btn {
+            background-color: #e9ecef;
+            color: #495057;
+            border: 1px solid #ced4da;
+            padding: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        .city-btn:hover {
+            background-color: #dcdcdc;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            background-color: #f8f9fa;
+            display: none; /* 初始隐藏结果 */
+        }
+        .result p {
+            line-height: 1.8;
+            font-size: 16px;
+            color: #333;
+        }
+        .error {
+            color: #ff4444;
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>天气查询工具</h1>
+        <div class="input-group">
+            <input type="text" id="cityInput" placeholder="请输入要查询的城市（如：北京、上海）">
+            <button onclick="getWeather()">查询天气</button>
+            
+            <!-- 新增：常用城市按钮 -->
+            <div class="city-buttons">
+                <button class="city-btn" onclick="selectCity('北京')">北京</button>
+                <button class="city-btn" onclick="selectCity('上海')">上海</button>
+                <button class="city-btn" onclick="selectCity('广州')">广州</button>
+                <button class="city-btn" onclick="selectCity('深圳')">深圳</button>
+                <button class="city-btn" onclick="selectCity('天津')">天津</button>
+                <button class="city-btn" onclick="selectCity('重庆')">重庆</button>
+                <button class="city-btn" onclick="selectCity('杭州')">杭州</button>
+                <button class="city-btn" onclick="selectCity('南京')">南京</button>
+                <button class="city-btn" onclick="selectCity('武汉')">武汉</button>
+                <button class="city-btn" onclick="selectCity('成都')">成都</button>
+                <button class="city-btn" onclick="selectCity('西安')">西安</button>
+                <button class="city-btn" onclick="selectCity('青岛')">青岛</button>
+                <button class="city-btn" onclick="selectCity('大连')">大连</button>
+                <button class="city-btn" onclick="selectCity('厦门')">厦门</button>
+                <button class="city-btn" onclick="selectCity('苏州')">苏州</button>
+                <button class="city-btn" onclick="selectCity('长沙')">长沙</button>
+                <button class="city-btn" onclick="selectCity('哈尔滨')">哈尔滨</button>
+                <button class="city-btn" onclick="selectCity('长春')">长春</button>
+                <button class="city-btn" onclick="selectCity('沈阳')">沈阳</button>
+                <button class="city-btn" onclick="selectCity('济南')">济南</button>
+                <button class="city-btn" onclick="selectCity('石家庄')">石家庄</button>
+                <button class="city-btn" onclick="selectCity('郑州')">郑州</button>
+                <button class="city-btn" onclick="selectCity('合肥')">合肥</button>
+                <button class="city-btn" onclick="selectCity('福州')">福州</button>
+                <button class="city-btn" onclick="selectCity('南昌')">南昌</button>
+                <button class="city-btn" onclick="selectCity('南宁')">南宁</button>
+                <button class="city-btn" onclick="selectCity('海口')">海口</button>
+                <button class="city-btn" onclick="selectCity('昆明')">昆明</button>
+                <button class="city-btn" onclick="selectCity('贵阳')">贵阳</button>
+                <button class="city-btn" onclick="selectCity('太原')">太原</button>
+                <button class="city-btn" onclick="selectCity('呼和浩特')">呼和浩特</button>
+                <button class="city-btn" onclick="selectCity('拉萨')">拉萨</button>
+                <button class="city-btn" onclick="selectCity('银川')">银川</button>
+                <button class="city-btn" onclick="selectCity('乌鲁木齐')">乌鲁木齐</button>
+                <button class="city-btn" onclick="selectCity('兰州')">兰州</button>
+                <button class="city-btn" onclick="selectCity('西宁')">西宁</button>
+                <button class="city-btn" onclick="selectCity('银川')">银川</button>
+                <button class="city-btn" onclick="selectCity('广水')">广水</button>
+            </div>
+            <!-- /新增 -->
+
+        </div>
+        <div class="result" id="weatherResult"></div>
+        <div class="error" id="errorMsg"></div>
+    </div>
+
+    <script>
+        // 替换成你自己的高德API Key（从高德开放平台获取）
+        const AMAP_KEY = "7bcfdc369b9d7011d332e42b020bfeb8";
+
+        // 新增函数：填充城市名并触发查询
+        function selectCity(cityName) {
+            document.getElementById("cityInput").value = cityName;
+            getWeather(); // 直接调用查询函数
+        }
+
+        // 核心函数：查询天气
+        function getWeather() {
+            // 1. 获取输入的城市名
+            const city = document.getElementById("cityInput").value.trim();
+            // 清空之前的结果和错误提示
+            document.getElementById("weatherResult").style.display = "none";
+            document.getElementById("errorMsg").innerText = "";
+
+            // 2. 校验输入
+            if (!city) {
+                document.getElementById("errorMsg").innerText = "请输入要查询的城市！";
+                return;
+            }
+
+            // 3. 构造高德天气API请求地址
+            const url = `https://restapi.amap.com/v3/weather/weatherInfo?key=${AMAP_KEY}&city=${encodeURIComponent(city)}&extensions=base&output=JSON`;
+
+            // 4. 发送请求（使用fetch API）
+            fetch(url)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`网络请求失败：${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // 5. 解析返回的天气数据
+                    if (data.status === "1") {
+                        const weather = data.lives[0]; // 取第一个（主要）天气数据
+                        const resultHtml = `
+                            <p><strong>城市：</strong>${weather.city}</p>
+                            <p><strong>天气：</strong>${weather.weather}</p>
+                            <p><strong>温度：</strong>${weather.temperature}℃</p>
+                            <p><strong>湿度：</strong>${weather.humidity}%</p>
+                            <p><strong>风向：</strong>${weather.winddirection}</p>
+                            <p><strong>风力：</strong>${weather.windpower}级</p>
+                            <p><strong>更新时间：</strong>${weather.reporttime}</p>
+                        `;
+                        // 显示结果
+                        document.getElementById("weatherResult").innerHTML = resultHtml;
+                        document.getElementById("weatherResult").style.display = "block";
+                    } else {
+                        document.getElementById("errorMsg").innerText = `查询失败：${data.info}（${data.infocode}）`;
+                    }
+                })
+                .catch(error => {
+                    // 捕获所有异常（网络错误、解析错误等）
+                    document.getElementById("errorMsg").innerText = `请求出错：${error.message}`;
+                });
+        }
+
+        // 可选：按回车键触发查询
+        document.getElementById("cityInput").addEventListener("keydown", function(e) {
+            if (e.key === "Enter") {
+                getWeather();
+            }
+        });
+    </script>
+</body>
+</html>
